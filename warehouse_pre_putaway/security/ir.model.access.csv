@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_pre_putaway_pda,stock.pre.putaway.pda,model_stock_pre_putaway,group_pre_putaway_pda,1,0,1,0
+access_stock_pre_putaway_manage,stock.pre.putaway.manage,model_stock_pre_putaway,group_pre_putaway_manage,1,1,1,1
+access_stock_pre_putaway_line_pda,stock.pre.putaway.line.pda,model_stock_pre_putaway_line,group_pre_putaway_pda,1,0,1,0
+access_stock_pre_putaway_line_manage,stock.pre.putaway.line.manage,model_stock_pre_putaway_line,group_pre_putaway_manage,1,1,1,1
+access_stock_pre_putaway_pda_wizard,stock.pre.putaway.pda.wizard,model_stock_pre_putaway_pda,group_pre_putaway_pda,1,1,1,1
+access_stock_pre_putaway_pda_line_wizard,stock.pre.putaway.pda.line.wizard,model_stock_pre_putaway_pda_line,group_pre_putaway_pda,1,1,1,1
+access_stock_pre_putaway_confirm_wizard,stock.pre.putaway.confirm.wizard,model_stock_pre_putaway_confirm_wizard,stock.group_stock_user,1,1,1,1
+access_stock_pre_putaway_confirm_wizard_line,stock.pre.putaway.confirm.wizard.line,model_stock_pre_putaway_confirm_wizard_line,stock.group_stock_user,1,1,1,1

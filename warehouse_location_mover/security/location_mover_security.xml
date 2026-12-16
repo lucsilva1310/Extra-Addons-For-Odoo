@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_warehouse_location_mover" model="ir.module.category">
+        <field name="name">Mover Ubicaciones y Control de Cestas</field>
+        <field name="description">Interruptores independientes por funcionalidad.</field>
+        <field name="parent_id" ref="base.module_category_inventory"/>
+        <field name="sequence">25</field>
+    </record>
+
+    <!-- Switch 1: Usar la app para mover cestas (Aplica a Usuario o Admin) -->
+    <record id="group_location_mover_user" model="res.groups">
+        <field name="name">Mover cestas entre racks (App Mover Ubicaciones)</field>
+        <field name="category_id" ref="module_category_warehouse_location_mover"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+
+    <!-- Switch 2: Ver el historial permanente (Aplica a Usuario o Admin) -->
+    <record id="group_location_mover_history" model="res.groups">
+        <field name="name">Ver historial permanente de movimientos de cestas</field>
+        <field name="category_id" ref="module_category_warehouse_location_mover"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+
+    <!-- Switch 3: Configurar reglas masivas y restricciones de productos (Aplica a Usuario o Admin) -->
+    <record id="group_location_mover_config" model="res.groups">
+        <field name="name">Configurar reglas de cestas, bloqueos de traslado y productos</field>
+        <field name="category_id" ref="module_category_warehouse_location_mover"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+
+    <!-- Switch 4: Entrar a la ficha de ubicación (Solo efectivo si además es Admin de Inventario, y desactivable) -->
+    <record id="group_location_access" model="res.groups">
+        <field name="name">Acceder y editar fichas de ubicación (Solo Administradores)</field>
+        <field name="category_id" ref="module_category_warehouse_location_mover"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+
+    <!-- Otorga los 4 switches solo a los Administradores actuales al instalar/actualizar por primera vez -->
+    <data noupdate="1">
+        <function model="stock.location" name="_init_location_access_group"/>
+    </data>
+</odoo>

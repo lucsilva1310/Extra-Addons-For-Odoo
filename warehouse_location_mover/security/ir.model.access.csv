@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_warehouse_location_mover_user,warehouse.location.mover.user,model_warehouse_location_mover,group_location_mover_user,1,1,1,1
+access_warehouse_location_move_history_auditor,warehouse.location.move.history.auditor,model_warehouse_location_move_history,group_location_mover_history,1,0,0,0
+access_stock_location_bulk_config_manager,stock.location.bulk.config.manager,model_stock_location_bulk_config,group_location_mover_config,1,1,1,1

@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 0. Visibilidad del menú Ubicaciones -->
+    <record id="stock.menu_action_location_form" model="ir.ui.menu">
+        <field name="groups_id" eval="[(6, 0, [
+            ref('warehouse_location_mover.group_location_access'),
+            ref('warehouse_location_mover.group_location_mover_config'),
+        ])]"/>
+    </record>
+
+    <!-- 1. Interruptores y Botón Inteligente de Historial en Ficha de Ubicaciones -->
+    <record id="view_location_form_inherit_mover" model="ir.ui.view">
+        <field name="name">stock.location.form.inherit.mover</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="allow_parent_move" invisible="1"/>
+                <button name="action_view_basket_move_history"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-history"
+                        groups="warehouse_location_mover.group_location_mover_history"
+                        invisible="not allow_parent_move">
+                    <field name="basket_move_count" widget="statinfo" string="Historial Racks"/>
+                </button>
+            </xpath>
+            <xpath expr="//group[@name='additional_info']" position="after">
+                <group string="Control de Cestas y Restricciones de Traslado"
+                       groups="warehouse_location_mover.group_location_mover_config">
+                    <field name="allow_parent_move"/>
+                    <field name="can_hold_movable_locations"/>
+                    <field name="restrict_internal_incoming"/>
+                    <field name="is_basket_storage_zone"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. Columnas y Edición Múltiple en Lista de Ubicaciones -->
+    <record id="view_location_tree_inherit_mover" model="ir.ui.view">
+        <field name="name">stock.location.tree.inherit.mover</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_tree2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="multi_edit">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='usage']" position="after">
+                <field name="allow_parent_move" optional="show" groups="warehouse_location_mover.group_location_mover_config"/>
+                <field name="can_hold_movable_locations" optional="show" groups="warehouse_location_mover.group_location_mover_config"/>
+                <field name="restrict_internal_incoming" optional="hide" groups="warehouse_location_mover.group_location_mover_config"/>
+                <field name="is_basket_storage_zone" optional="hide" groups="warehouse_location_mover.group_location_mover_config"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 3. Filtros Rápidos en Buscador de Ubicaciones -->
+    <record id="view_location_search_inherit_mover" model="ir.ui.view">
+        <field name="name">stock.location.search.inherit.mover</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Cestas Movibles"
+                        name="filter_allow_parent_move"
+                        domain="[('allow_parent_move', '=', True)]"
+                        groups="warehouse_location_mover.group_location_mover_config"/>
+                <filter string="Racks Destino"
+                        name="filter_can_hold_movable"
+                        domain="[('can_hold_movable_locations', '=', True)]"
+                        groups="warehouse_location_mover.group_location_mover_config"/>
+                <filter string="Bloqueadas en Traslados Internos"
+                        name="filter_restrict_internal_incoming"
+                        domain="[('restrict_internal_incoming', '=', True)]"
+                        groups="warehouse_location_mover.group_location_mover_config"/>
+                <filter string="Zonas Almacenaje de Cestas (DEPOT)"
+                        name="filter_is_basket_storage_zone"
+                        domain="[('is_basket_storage_zone', '=', True)]"
+                        groups="warehouse_location_mover.group_location_mover_config"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 4. Opción en la Ficha del Producto -->
+    <record id="view_product_template_form_inherit_mover" model="ir.ui.view">
+        <field name="name">product.template.form.inherit.mover</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_lots_and_weight']" position="inside">
+                <field name="restrict_movable_locations"
+                       groups="warehouse_location_mover.group_location_mover_config"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 5. Columnas de Ruta Histórica Congelada en Historial de Movimientos de Productos -->
+    <record id="view_move_line_tree_inherit_historical_path" model="ir.ui.view">
+        <field name="name">stock.move.line.tree.inherit.historical.path</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.view_move_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='location_id']" position="after">
+                <field name="historical_origin_path" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='location_dest_id']" position="after">
+                <field name="historical_dest_path" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_move_line_search_inherit_historical_path" model="ir.ui.view">
+        <field name="name">stock.move.line.search.inherit.historical.path</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.stock_move_line_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='location_id']" position="after">
+                <field name="historical_origin_path"/>
+                <field name="historical_dest_path"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 6. Asistente Masivo desde el Menú Acción de Ubicaciones -->
+    <record id="view_stock_location_bulk_config_form" model="ir.ui.view">
+        <field name="name">stock.location.bulk.config.form</field>
+        <field name="model">stock.location.bulk.config</field>
+        <field name="arch" type="xml">
+            <form string="Configurar Reglas de Ubicaciones y Cestas">
+                <div class="alert alert-info py-2 mb-3">
+                    <i class="fa fa-check-square-o me-1"/>
+                    Se aplicará esta configuración a <strong><field name="location_count" readonly="1" class="oe_inline"/></strong> ubicación(es) seleccionada(s).
+                </div>
+                <group>
+                    <group string="Movimiento de Cestas">
+                        <field name="set_allow_parent_move" widget="radio"/>
+                        <field name="set_can_hold_movable" widget="radio"/>
+                    </group>
+                    <group string="Restricciones de Mercancía">
+                        <field name="set_restrict_internal_incoming" widget="radio"/>
+                        <field name="set_is_basket_storage_zone" widget="radio"/>
+                    </group>
+                </group>
+                <group string="Ubicaciones seleccionadas">
+                    <field name="location_ids" nolabel="1" colspan="2">
+                        <tree>
+                            <field name="complete_name" string="Ubicación"/>
+                            <field name="allow_parent_move" string="Cesta"/>
+                            <field name="can_hold_movable_locations" string="Rack"/>
+                            <field name="restrict_internal_incoming" string="Bloq. Traslado"/>
+                            <field name="is_basket_storage_zone" string="Zona Cestas"/>
+                        </tree>
+                    </field>
+                </group>
+                <footer>
+                    <button name="action_apply_bulk_config"
+                            string="Aplicar Configuración"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stock_location_bulk_config" model="ir.actions.act_window">
+        <field name="name">Configurar Cestas y Restricciones</field>
+        <field name="res_model">stock.location.bulk.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="stock.model_stock_location"/>
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[(4, ref('warehouse_location_mover.group_location_mover_config'))]"/>
+    </record>
+
+    <!-- 7. Vista Operativa Mobile-First (PDA y Escritorio) -->
+    <record id="view_warehouse_location_mover_form" model="ir.ui.view">
+        <field name="name">warehouse.location.mover.form</field>
+        <field name="model">warehouse.location.mover</field>
+        <field name="arch" type="xml">
+            <form string="Mover Cesta" create="false" edit="true" delete="false" class="o_form_nosheet">
+                <div class="container py-2 py-md-4 px-2 px-md-3" style="max-width: 620px;">
+                    <div class="card border shadow-sm">
+                        <div class="card-header bg-white py-2 px-3 d-flex align-items-center">
+                            <span class="rounded bg-primary text-white d-inline-flex align-items-center justify-content-center me-2"
+                                  style="width: 32px; height: 32px; min-width: 32px;">
+                                <i class="fa fa-exchange"/>
+                            </span>
+                            <h4 class="mb-0 fw-bold text-dark">Cambiar Cesta de Rack</h4>
+                        </div>
+
+                        <div class="card-body p-3">
+                            <!-- Paso 1 -->
+                            <div class="mb-3">
+                                <label for="location_id" class="form-label fw-bold text-dark mb-1">
+                                    <span class="badge bg-primary me-1">1</span> Cesta a mover
+                                </label>
+                                <field name="location_id"
+                                       nolabel="1"
+                                       placeholder="Escanea o selecciona la cesta..."
+                                       class="w-100 fs-5"
+                                       options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"/>
+                            </div>
+
+                            <!-- Paso 2 -->
+                            <div class="mb-2">
+                                <label for="new_parent_id" class="form-label fw-bold text-dark mb-1">
+                                    <span class="badge bg-success me-1">2</span> Rack destino
+                                </label>
+                                <field name="new_parent_id"
+                                       nolabel="1"
+                                       placeholder="Escanea o selecciona el rack..."
+                                       class="w-100 fs-5"
+                                       options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"/>
+                            </div>
+
+                            <!-- Resumen dinámico -->
+                            <field name="preview_html" readonly="1" nolabel="1"/>
+
+                            <!-- Botones táctiles -->
+                            <div class="d-flex gap-2 mt-3">
+                                <button name="action_confirm_move"
+                                        string="Mover Cesta"
+                                        icon="fa-check"
+                                        type="object"
+                                        class="btn btn-primary btn-lg flex-grow-1"/>
+                                <button name="action_clear_fields"
+                                        string="Limpiar"
+                                        icon="fa-eraser"
+                                        type="object"
+                                        class="btn btn-outline-secondary btn-lg"/>
+                            </div>
+
+                            <!-- Historial de sesión -->
+                            <field name="history_html" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_warehouse_location_mover" model="ir.actions.act_window">
+        <field name="name">Mover Cesta</field>
+        <field name="res_model">warehouse.location.mover</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+    </record>
+
+    <!-- 8. Vistas del Historial Permanente de Movimientos (Tree + Pivot + Filtros Rápidos) -->
+    <record id="view_warehouse_location_move_history_tree" model="ir.ui.view">
+        <field name="name">warehouse.location.move.history.tree</field>
+        <field name="model">warehouse.location.move.history</field>
+        <field name="arch" type="xml">
+            <tree string="Historial de Movimientos de Cestas" create="false" edit="false" delete="false">
+                <field name="move_date"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="location_id"/>
+                <field name="old_parent_id"/>
+                <field name="new_parent_id"/>
+                <field name="stock_qty" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_warehouse_location_move_history_pivot" model="ir.ui.view">
+        <field name="name">warehouse.location.move.history.pivot</field>
+        <field name="model">warehouse.location.move.history</field>
+        <field name="arch" type="xml">
+            <pivot string="Resumen de Movimientos de Cestas">
+                <field name="location_id" type="row"/>
+                <field name="new_parent_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_warehouse_location_move_history_search" model="ir.ui.view">
+        <field name="name">warehouse.location.move.history.search</field>
+        <field name="model">warehouse.location.move.history</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Movimientos">
+                <field name="location_id"/>
+                <field name="user_id"/>
+                <field name="old_parent_id"/>
+                <field name="new_parent_id"/>
+                <filter string="Hoy"
+                        name="filter_today"
+                        domain="[('move_date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="Últimos 7 días"
+                        name="filter_last_7_days"
+                        domain="[('move_date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="Fecha" name="filter_move_date" date="move_date"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Cesta" name="group_location" context="{'group_by': 'location_id'}"/>
+                    <filter string="Usuario" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Rack Destino" name="group_new_parent" context="{'group_by': 'new_parent_id'}"/>
+                    <filter string="Día" name="group_day" context="{'group_by': 'move_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_warehouse_location_move_history" model="ir.actions.act_window">
+        <field name="name">Historial de Movimientos</field>
+        <field name="res_model">warehouse.location.move.history</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="search_view_id" ref="view_warehouse_location_move_history_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                Aún no se han registrado movimientos de cestas
+            </p>
+            <p>
+                Aquí aparecerá cada cambio de rack realizado desde la app Mover Ubicaciones, indicando el usuario, fecha y ubicación anterior/nueva.
+            </p>
+        </field>
+    </record>
+
+    <!-- 9. Menús con Permisología Granular -->
+    <menuitem id="menu_warehouse_location_mover_root"
+              name="Mover Ubicaciones"
+              web_icon="warehouse_location_mover,static/description/icon.png"
+              groups="warehouse_location_mover.group_location_mover_user,warehouse_location_mover.group_location_mover_history"
+              sequence="45"/>
+
+    <menuitem id="menu_warehouse_location_mover_action"
+              name="Mover Cesta"
+              parent="menu_warehouse_location_mover_root"
+              action="action_warehouse_location_mover"
+              groups="warehouse_location_mover.group_location_mover_user"
+              sequence="10"/>
+
+    <menuitem id="menu_warehouse_location_move_history_app"
+              name="Historial de Movimientos"
+              parent="menu_warehouse_location_mover_root"
+              action="action_warehouse_location_move_history"
+              groups="warehouse_location_mover.group_location_mover_history"
+              sequence="20"/>
+
+    <menuitem id="menu_warehouse_location_move_history_stock"
+              name="Historial de Cestas"
+              parent="stock.menu_warehouse_report"
+              action="action_warehouse_location_move_history"
+              groups="warehouse_location_mover.group_location_mover_history"
+              sequence="115"/>
+
+    <!-- 10. Interruptores de permisos en Ficha de Usuario (Solo Administradores de Inventario, sin Modo Desarrollador) -->
+    <record id="view_users_form_inherit_location_mover" model="ir.ui.view">
+        <field name="name">res.users.form.inherit.location.mover</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']" position="inside">
+                <group string="Mover Ubicaciones y Control de Cestas" groups="stock.group_stock_manager">
+                    <group>
+                        <field name="perm_mover_use"/>
+                        <field name="perm_mover_history"/>
+                    </group>
+                    <group>
+                        <field name="perm_mover_config"/>
+                        <field name="perm_location_access"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Relleno único de rutas históricas en movimientos pasados al actualizar -->
+    <data noupdate="1">
+        <function model="stock.move.line" name="_backfill_historical_paths"/>
+    </data>
+</odoo>

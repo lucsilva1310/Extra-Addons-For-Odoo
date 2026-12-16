@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_warehouse_pre_putaway" model="ir.module.category">
+        <field name="name">Pre-Recepción y Control de Paletas</field>
+        <field name="description">Permisos granulares para usuarios de PDA, facturación y configuración de racks.</field>
+        <field name="parent_id" ref="base.module_category_inventory"/>
+        <field name="sequence">26</field>
+    </record>
+
+    <!-- Switch 1: Usuario operativo (Pantalla PDA) -->
+    <record id="group_pre_putaway_pda" model="res.groups">
+        <field name="name">Registrar paletas en PDA (Pre-Recepción)</field>
+        <field name="category_id" ref="module_category_warehouse_pre_putaway"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+
+    <!-- Switch 2: Facturación / Supervisores (Gestión, mapeo de productos nuevos y conciliación) -->
+    <record id="group_pre_putaway_manage" model="res.groups">
+        <field name="name">Gestionar paletas, asignar productos nuevos y conciliar</field>
+        <field name="category_id" ref="module_category_warehouse_pre_putaway"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+
+    <!-- Switch 3: Configuración de ubicaciones aptas y disparo automático en recepciones -->
+    <record id="group_pre_putaway_config" model="res.groups">
+        <field name="name">Configurar ubicaciones aptas para paletas y recepciones</field>
+        <field name="category_id" ref="module_category_warehouse_pre_putaway"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+
+    <!-- Inicialización única: otorga los 3 permisos a los Administradores de Inventario actuales -->
+    <data noupdate="1">
+        <function model="stock.pre.putaway" name="_init_pre_putaway_groups"/>
+    </data>
+</odoo>
